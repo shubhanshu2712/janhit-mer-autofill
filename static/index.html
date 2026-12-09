@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Janhit UP MER Helper | चिकित्सा प्रतिपूर्ति सहायक</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body class="font-md">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">UP MER</div>
+      <div>
+        <h1 class="bi" data-en="Medical Reimbursement Helper" data-hi="चिकित्सा प्रतिपूर्ति फॉर्म सहायक">Medical Reimbursement Helper</h1>
+        <p class="subtitle bi" data-en="Simple 3-Step Assistant for Laptop & Phone" data-hi="लैपटॉप और मोबाइल के लिए आसान 3-चरणीय मदद">Simple 3-Step Assistant for Laptop &amp; Phone</p>
+      </div>
+    </div>
+
+    <div class="topbar-controls">
+      <div class="lang-group" title="Language / भाषा चुनें">
+        <button type="button" class="pill-toggle active" data-lang="both">Both / दोनों</button>
+        <button type="button" class="pill-toggle" data-lang="en">English</button>
+        <button type="button" class="pill-toggle" data-lang="hi">हिन्दी</button>
+      </div>
+
+      <div class="font-group" title="Text Size / अक्षर का आकार">
+        <button type="button" class="pill-toggle" data-font="sm">A-</button>
+        <button type="button" class="pill-toggle active" data-font="md">A</button>
+        <button type="button" class="pill-toggle" data-font="lg">A+</button>
+      </div>
+
+      <select id="profileSelect" class="select-compact" title="Load saved application">
+        <option value="">-- Load Saved Form / पुराना फॉर्म --</option>
+      </select>
+      <button id="btnBlankForm" class="btn btn-ghost bi" data-en="Fill Manually" data-hi="हाथ से भरें">Fill Manually</button>
+      <button id="btnOpenSettings" class="btn btn-secondary bi" data-en="Settings & Gemini Key" data-hi="सेटिंग्स और Gemini Key">Settings &amp; Gemini Key</button>
+    </div>
+  </header>
+
+  <nav class="stepper">
+    <button class="step-pill active" data-step="1">
+      <span class="bi" data-en="Step 1: Add Papers / Photos" data-hi="चरण 1: कागज़ या फोटो जोड़ें">Step 1: Add Papers / Photos</span>
+    </button>
+    <button class="step-pill" data-step="2">
+      <span class="bi" data-en="Step 2: Check Your Details" data-hi="चरण 2: अपनी जानकारी जांचें">Step 2: Check Your Details</span>
+    </button>
+    <button class="step-pill" data-step="3">
+      <span class="bi" data-en="Step 3: Auto-Fill Website" data-hi="चरण 3: सरकारी वेबसाइट भरें">Step 3: Auto-Fill Website</span>
+    </button>
+  </nav>
+
+  <main class="container">
+    <!-- STEP 1 -->
+    <section id="stepPanel1" class="step-panel active">
+      <div class="help-banner">
+        <div>
+          <strong class="bi" data-en="How to start (very easy):" data-hi="कैसे शुरू करें (बहुत आसान):">How to start (very easy):</strong>
+          <span class="bi" data-en="Upload PDFs or take clear photos of your prescription, bills, and PPO. We will check photo clarity, format into PDF, and read everything automatically." data-hi="अपने पर्चे, बिल और पीपीओ की PDF डालें या सीधे कैमरे से फोटो खींचें। हम फोटो की सफ़ाई जांचकर सही PDF बना देंगे और फॉर्म अपने-आप भर देंगे।"></span>
+        </div>
+        <button id="btnListenStep1" type="button" class="btn btn-secondary">🔊 <span class="bi" data-en="Listen Instructions" data-hi="निर्देश सुनें"></span></button>
+      </div>
+
+      <div id="apiKeyNotice" class="card alert-warn hidden">
+        <div class="card-header-row">
+          <h3 class="bi" data-en="First-Time Setup: Free Gemini Key Required to Read Papers" data-hi="पहली बार सेटअप: कागज़ पढ़ने के लिए मुफ्त Gemini Key डालें"></h3>
+          <button id="btnOpenSettingsFromNotice" type="button" class="btn btn-primary bi" data-en="Enter Gemini Key Now" data-hi="अभी Key डालें"></button>
+        </div>
+        <ol class="guide-steps">
+          <li class="bi" data-en="Click this link on any phone or laptop: aistudio.google.com/apikey" data-hi="इस लिंक को खोलें: aistudio.google.com/apikey"></li>
+          <li class="bi" data-en="Sign in with your Gmail / Google account." data-hi="अपने Gmail / Google खाते से लॉगिन करें।"></li>
+          <li class="bi" data-en="Click 'Create API key' (it is free to start) and copy the code starting with AIza..." data-hi="'Create API key' बटन दबाएं और 'AIza...' से शुरू होने वाला कोड कॉपी करें।"></li>
+          <li class="bi" data-en="Click 'Enter Gemini Key Now' above and paste it. You only have to do this once!" data-hi="ऊपर 'अभी Key डालें' दबाकर कोड पेस्ट करें। यह सिर्फ एक बार करना है!"></li>
+        </ol>
+        <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="btn btn-secondary" style="display:inline-block;text-decoration:none;">
+          🔗 <span class="bi" data-en="Open Google AI Studio (Get Key)" data-hi="Google AI Studio खोलें (Key पाएं)"></span>
+        </a>
+      </div>
+
+      <div class="card">
+        <div class="card-header-row">
+          <h2 class="bi" data-en="Step 1A: Choose Claim Type (to show exact mandatory papers)" data-hi="चरण 1A: आवेदन का प्रकार चुनें (सही ज़रूरी कागज़ देखने के लिए)"></h2>
+          <button id="btnShowPhoneQR" type="button" class="btn btn-secondary">
+            📱 <span class="bi" data-en="Use Phone Camera (QR)" data-hi="फोन कैमरे से फोटो लें (QR)"></span>
+          </button>
+        </div>
+        <div class="form-grid">
+          <label><span class="bi" data-en="OPD or Admitted (IPD)?" data-hi="इलाज का प्रकार (OPD / IPD)"></span>
+            <select id="sc_treatment_type">
+              <option value="For OPD Treatment">OPD (Outpatient / बिना भर्ती)</option>
+              <option value="For IPD Treatment">IPD (Hospital Admission / भर्ती)</option>
+              <option value="For Both IPD & OPD Treatment">Both IPD &amp; OPD / दोनों</option>
+            </select>
+          </label>
+          <label><span class="bi" data-en="Patient (Self or Dependent)?" data-hi="इलाज किसका हुआ?"></span>
+            <select id="sc_reimbursement_for">
+              <option value="Self">Self / स्वयं</option>
+              <option value="Dependent">Dependent / आश्रित परिजन</option>
+            </select>
+          </label>
+          <label><span class="bi" data-en="Hospital Location?" data-hi="इलाज कहाँ हुआ?"></span>
+            <select id="sc_location_of_treatment">
+              <option value="Within UP">Within UP / उत्तर प्रदेश के अंदर</option>
+              <option value="Outside UP">Outside UP / प्रदेश के बाहर</option>
+            </select>
+          </label>
+          <label><span class="bi" data-en="Signed Forwarding Letter Available?" data-hi="क्या हस्ताक्षरित अग्रसारण पत्र है?"></span>
+            <select id="sc_has_forwarding_letter">
+              <option value="Yes">Yes / हाँ</option>
+              <option value="No">No / नहीं (पोर्टल से बनेगा)</option>
+            </select>
+          </label>
+        </div>
+
+        <div id="phoneQrDrawer" class="qr-box hidden">
+          <div id="qrSvgWrap" class="qr-svg-wrap"></div>
+          <div style="flex:1; min-width:220px;">
+            <strong class="bi" data-en="Scan with your Phone Camera:" data-hi="अपने मोबाइल कैमरे से यह QR स्कैन करें:"></strong>
+            <p class="small muted bi" data-en="Keep Laptop & Phone on the same Wi-Fi. Select the document type on your phone and every photo will mark the checklist Completed automatically!" data-hi="लैपटॉप और मोबाइल एक ही Wi-Fi पर रखें। फोन पर कागज़ का नाम चुनकर फोटो भेजें — सूची अपने-आप 'पूरा हो गया' हो जाएगी!"></p>
+            <code id="phoneUrlText" class="small" style="word-break:break-all;"></code>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header-row">
+          <h2 class="bi" data-en="Step 1B: Upload All Mandatory Papers (Marked Completed as you upload)" data-hi="चरण 1B: सभी ज़रूरी कागज़ जोड़ें (अपलोड होते ही 'पूरा हो गया' दिखेगा)"></h2>
+          <span id="mandatoryProgressPill" class="badge">0 / 0 Completed</span>
+        </div>
+        <div class="progress-track"><div id="mandatoryProgressBar" class="progress-fill" style="width:0%"></div></div>
+
+        <input type="file" id="slotFileInput" accept=".pdf,.png,.jpg,.jpeg,.webp,.bmp,.tif,.tiff" hidden />
+        <input type="file" id="fileInput" multiple accept=".pdf,.png,.jpg,.jpeg,.webp,.bmp,.tif,.tiff" hidden />
+        <input type="file" id="nativeCamInput" accept="image/*" capture="environment" hidden />
+
+        <div id="mandatoryChecklist" class="checklist-grid"></div>
+
+        <div id="mandatoryGateBanner" class="alert alert-warn" style="margin-top:16px;"></div>
+
+        <div class="action-bar">
+          <button id="btnExtract" class="btn btn-success btn-lg" disabled>
+            ✨ <span class="bi" data-en="Read All Papers & Verify Data" data-hi="सभी कागज़ पढ़ें और जानकारी जांचें"></span>
+          </button>
+          <span id="extractStatus" class="status-text"></span>
+        </div>
+      </div>
+
+      <details id="bulkUploadDetails" class="card">
+        <summary style="cursor:pointer;font-weight:700;" class="bi" data-en="Or Bulk Upload All Files Together (Auto-Segregate into Checklist) / Blank Forms" data-hi="या सभी कागज़ एक साथ डालें (अपने-आप पहचानकर 'पूरा हो गया' मार्क होगा) / खाली फॉर्म"></summary>
+        <div style="margin-top:14px;">
+          <div id="dropZone" class="drop-zone">
+            <p class="drop-title bi" data-en="Drag &amp; drop ALL papers together here — we will auto-detect each document and mark matching checklist items Completed" data-hi="सभी कागज़ एक साथ यहां डालें — सिस्टम अपने-आप हर कागज़ पहचानकर ज़रूरी सूची में 'पूरा हो गया' मार्क कर देगा"></p>
+            <button id="btnBrowseFiles" type="button" class="btn btn-secondary bi" data-en="Choose Multiple Files" data-hi="एक साथ कई फाइलें चुनें"></button>
+          </div>
+          <div class="action-bar" style="margin-top:10px;">
+            <label style="display:flex;align-items:center;gap:8px;font-weight:600;cursor:pointer;">
+              <input id="chkAutoSegregate" type="checkbox" checked style="width:20px;height:20px;" />
+              <span class="bi" data-en="Auto-segregate &amp; mark checklist Completed right after bulk upload" data-hi="अपलोड के तुरंत बाद कागज़ अपने-आप छांटकर सूची में 'पूरा हो गया' मार्क करें"></span>
+            </label>
+            <button id="btnSegregateBulk" type="button" class="btn btn-primary">
+              🔍 <span class="bi" data-en="Auto-Segregate Unsorted Files" data-hi="बिना छँटे कागज़ पहचानें"></span>
+            </button>
+          </div>
+          <div id="bulkSegregateStatus" class="alert alert-info hidden"></div>
+          <ul id="uploadedFileList" class="file-list"></ul>
+          <h3 style="margin-top:18px;" class="bi" data-en="Official Blank Portal Forms" data-hi="सरकारी खाली प्रपत्र (डाउनलोड करें)"></h3>
+          <ul id="templateList" class="template-list"></ul>
+        </div>
+      </details>
+    </section>
+
+    <!-- STEP 2 -->
+    <section id="stepPanel2" class="step-panel">
+      <div id="dataVerifyCard" class="card hidden"></div>
+      <div id="warningsBanner" class="alert alert-warn hidden"></div>
+
+      <div class="review-header">
+        <div class="tabs">
+          <button class="tab-btn active" data-tab="employee"><span class="bi" data-en="1. Employee & Office" data-hi="1. कर्मचारी और कार्यालय"></span></button>
+          <button class="tab-btn" data-tab="patient"><span class="bi" data-en="2. Patient & Hospital" data-hi="2. मरीज़ और अस्पताल"></span></button>
+          <button class="tab-btn" data-tab="bills"><span class="bi" data-en="3. Bills & Dates" data-hi="3. बिल और तारीखें"></span></button>
+          <button class="tab-btn" data-tab="docs"><span class="bi" data-en="4. Attached PDFs" data-hi="4. संलग्न PDF कागज़"></span></button>
+        </div>
+        <div class="review-actions">
+          <button id="btnSaveProfile" class="btn btn-secondary"><span class="bi" data-en="Save Draft" data-hi="फॉर्म सहेजें"></span></button>
+          <button id="btnGoToAutofill" class="btn btn-success btn-lg"><span class="bi" data-en="Next: Auto-Fill Website →" data-hi="आगे: वेबसाइट पर भरें →"></span></button>
+        </div>
+      </div>
+
+      <!-- TAB 1: EMPLOYEE & EMPLOYER -->
+      <div id="tab-employee" class="tab-panel active">
+        <div class="card">
+          <h3 class="bi" data-en="Service Status & Department" data-hi="नौकरी / पेंशन और विभाग"></h3>
+          <div class="form-grid">
+            <label><span class="bi" data-en="Applicant Category *" data-hi="आवेदक श्रेणी *"></span>
+              <select id="f_applicant_category">
+                <option value="Pensioner">Pensioner / सेवानिवृत्त</option>
+                <option value="In Service Employee">In Service Employee / कार्यरत</option>
+                <option value="Sitting MLA/MLC">Sitting MLA/MLC</option>
+                <option value="Ex MLA/MLC">Ex MLA/MLC</option>
+              </select>
+            </label>
+            <label><span class="bi" data-en="Retired Before 2016?" data-hi="क्या 2016 से पहले रिटायर हुए?"></span>
+              <select id="f_retired_before_2016">
+                <option value="No">No (2016 or later / In-Service) / नहीं</option>
+                <option value="Yes">Yes (Before 2016) / हाँ</option>
+              </select>
+            </label>
+            <label><span class="bi" data-en="eHRMS (Manav Sampada) Code" data-hi="मानव सम्पदा (eHRMS) कोड"></span>
+              <input id="f_ehrms_code" type="text" placeholder="Optional — helps auto-fill department" />
+            </label>
+            <label><span class="bi" data-en="Department Name *" data-hi="विभाग का नाम *"></span>
+              <input id="f_department_name" type="text" placeholder="e.g., IRRIGATION / सिंचाई विभाग" />
+            </label>
+            <label><span class="bi" data-en="Directorate / Commissionerate *" data-hi="निदेशालय / मुख्यालय *"></span>
+              <input id="f_directorate_name" type="text" />
+            </label>
+            <label><span class="bi" data-en="Signed Forwarding Letter Available?" data-hi="क्या हस्ताक्षरित अग्रसारण पत्र है?"></span>
+              <select id="f_has_forwarding_letter">
+                <option value="Yes">Yes / हाँ</option>
+                <option value="No">No / नहीं</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 class="bi" data-en="Employee / Pensioner Personal Details" data-hi="कर्मचारी / पेंशनर की जानकारी"></h3>
+          <div class="form-grid">
+            <label><span class="bi" data-en="PPO No. / Dept ID *" data-hi="पीपीओ (PPO) या विभाग नंबर *"></span><input id="f_ppo_or_id_no" type="text" /></label>
+            <label><span class="bi" data-en="Full Name *" data-hi="पूरा नाम *"></span><input id="f_full_name" type="text" /></label>
+            <label><span class="bi" data-en="Father / Husband Name *" data-hi="पिता / पति का नाम *"></span><input id="f_father_or_husband_name" type="text" /></label>
+            <label><span class="bi" data-en="Designation (Post) *" data-hi="पद का नाम *"></span><input id="f_designation" type="text" /></label>
+            <label><span class="bi" data-en="Basic Salary / Pension (₹) *" data-hi="मूल वेतन / पेंशन राशि (₹) *"></span><input id="f_basic_salary_or_pension" type="text" /></label>
+            <label><span class="bi" data-en="Date of Birth (dd/mm/yyyy) *" data-hi="जन्म तिथि (dd/mm/yyyy) *"></span><input id="f_dob" type="text" placeholder="01/06/1960" /></label>
+            <label><span class="bi" data-en="Gender *" data-hi="लिंग *"></span>
+              <select id="f_gender">
+                <option value="Male">Male / पुरुष</option>
+                <option value="Female">Female / महिला</option>
+                <option value="Transgender">Transgender / अन्य</option>
+              </select>
+            </label>
+            <label><span class="bi" data-en="Marital Status *" data-hi="वैवाहिक स्थिति *"></span>
+              <select id="f_marital_status">
+                <option value="Married">Married / विवाहित</option>
+                <option value="Unmarried">Unmarried / अविवाहित</option>
+                <option value="Divorced">Divorced / तलाकशुदा</option>
+                <option value="Widowed">Widowed / विधवा-विधुर</option>
+              </select>
+            </label>
+            <label><span class="bi" data-en="Mobile Number *" data-hi="मोबाइल नंबर *"></span><input id="f_mobile_no" type="text" maxlength="10" /></label>
+            <label><span class="bi" data-en="Email ID" data-hi="ईमेल आईडी"></span><input id="f_email" type="email" /></label>
+            <label><span class="bi" data-en="State *" data-hi="राज्य *"></span><input id="f_state" type="text" value="Uttar Pradesh" /></label>
+            <label><span class="bi" data-en="District *" data-hi="जिला *"></span><input id="f_district" type="text" /></label>
+            <label class="span-2"><span class="bi" data-en="Home Address *" data-hi="घर का पूरा पता *"></span><input id="f_address" type="text" /></label>
+            <label><span class="bi" data-en="Pincode" data-hi="पिन कोड"></span><input id="f_pincode" type="text" maxlength="6" /></label>
+            <label><span class="bi" data-en="Pay Matrix Level" data-hi="वेतन मैट्रिक्स (Pay Level)"></span><select id="f_pay_matrix"><option value="">--Select--</option></select></label>
+            <label><span class="bi" data-en="Joining / Retirement Date *" data-hi="कार्यभार ग्रहण / सेवानिवृत्ति तिथि *"></span><input id="f_joining_or_retirement_date" type="text" placeholder="dd/mm/yyyy" /></label>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 class="bi" data-en="Employer / Last Posted Office Details" data-hi="कार्यालय / अंतिम तैनाती विवरण"></h3>
+          <div class="form-grid">
+            <label><span class="bi" data-en="Office Type *" data-hi="कार्यालय का प्रकार *"></span>
+              <select id="f_office_type">
+                <option value="HQ">HQ / मुख्यालय</option>
+                <option value="Regional Office">Regional Office / क्षेत्रीय कार्यालय</option>
+                <option value="District Office">District Office / जिला कार्यालय</option>
+                <option value="Block Level Office">Block Level Office / ब्लॉक स्तर</option>
+                <option value="Other">Other / अन्य</option>
+              </select>
+            </label>
+            <label><span class="bi" data-en="Office Name *" data-hi="कार्यालय का नाम *"></span><input id="f_office_name" type="text" /></label>
+            <label><span class="bi" data-en="HOD / Reporting Officer Name *" data-hi="कार्यालयाध्यक्ष / अधिकारी का नाम *"></span><input id="f_hod_or_superintendent_name" type="text" /></label>
+            <label><span class="bi" data-en="HOD / Reporting Officer Post *" data-hi="अधिकारी का पद *"></span><input id="f_hod_or_superintendent_designation" type="text" /></label>
+            <label class="span-2"><span class="bi" data-en="Office Address *" data-hi="कार्यालय का पता *"></span><input id="f_posting_address" type="text" /></label>
+            <label><span class="bi" data-en="State *" data-hi="राज्य *"></span><input id="f_posting_state" type="text" value="Uttar Pradesh" /></label>
+            <label><span class="bi" data-en="Treasury / Posting District *" data-hi="कोषागार / तैनाती जिला *"></span><input id="f_posting_district" type="text" /></label>
+            <label><span class="bi" data-en="Office Pincode" data-hi="कार्यालय पिन कोड"></span><input id="f_posting_pincode" type="text" maxlength="6" /></label>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: PATIENT & TREATMENT -->
+      <div id="tab-patient" class="tab-panel">
+        <div class="card">
+          <h3 class="bi" data-en="Patient Details" data-hi="मरीज़ का विवरण"></h3>
+          <div class="form-grid">
+            <label><span class="bi" data-en="Claim For *" data-hi="इलाज किसका हुआ? *"></span>
+              <select id="f_reimbursement_for">
+                <option value="Self">Self / स्वयं</option>
+                <option value="Dependent">Dependent / आश्रित परिजन</option>
+              </select>
+            </label>
+            <label><span class="bi" data-en="Relation with Employee *" data-hi="कर्मचारी से संबंध *"></span><select id="f_relation_with_employee"></select></label>
+            <label><span class="bi" data-en="Patient Name *" data-hi="मरीज़ का नाम *"></span><input id="f_patient_name" type="text" /></label>
+            <label><span class="bi" data-en="Patient Age (Years) *" data-hi="मरीज़ की उम्र (वर्ष) *"></span><input id="f_patient_age" type="text" /></label>
+            <label><span class="bi" data-en="Patient Gender *" data-hi="मरीज़ का लिंग *"></span>
+              <select id="f_patient_gender">
+                <option value="Male">Male / पुरुष</option>
+                <option value="Female">Female / महिला</option>
+                <option value="Other">Other / अन्य</option>
+              </select>
+            </label>
+            <label><span class="bi" data-en="Patient Monthly Income (₹) *" data-hi="मरीज़ की मासिक आय (₹) *"></span><input id="f_patient_monthly_income" type="number" value="0" /></label>
+            <label><span class="bi" data-en="Living with Employee?" data-hi="क्या कर्मचारी के साथ रहते हैं?"></span>
+              <select id="f_residing_with_employee"><option value="Yes">Yes / हाँ</option><option value="No">No / नहीं</option></select>
+            </label>
+            <label><span class="bi" data-en="Referred from Another Hospital?" data-hi="क्या दूसरे अस्पताल से रेफर किया गया?"></span>
+              <select id="f_is_referred"><option value="No">No / नहीं</option><option value="Yes">Yes / हाँ</option></select>
+            </label>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 class="bi" data-en="Hospital & Disease Details" data-hi="अस्पताल और बीमारी का विवरण"></h3>
+          <div class="form-grid">
+            <label><span class="bi" data-en="Treatment Location *" data-hi="इलाज कहाँ हुआ? *"></span>
+              <select id="f_location_of_treatment"><option value="Within UP">Within UP / उत्तर प्रदेश के अंदर</option><option value="Outside UP">Outside UP / प्रदेश के बाहर</option></select>
+            </label>
+            <label><span class="bi" data-en="Hospital Type *" data-hi="अस्पताल का प्रकार *"></span>
+              <select id="f_hospital_type"><option value="Pvt.">Private / प्राइवेट</option><option value="Govt.">Government / सरकारी</option></select>
+            </label>
+            <label><span class="bi" data-en="State *" data-hi="राज्य *"></span><input id="f_treating_state" type="text" value="Uttar Pradesh" /></label>
+            <label><span class="bi" data-en="District *" data-hi="जिला *"></span><input id="f_treating_district" type="text" /></label>
+            <label><span class="bi" data-en="Hospital / Clinic Name *" data-hi="अस्पताल / क्लिनिक का नाम *"></span><input id="f_hospital_name" type="text" /></label>
+            <label><span class="bi" data-en="Hospital Pincode" data-hi="अस्पताल पिन कोड"></span><input id="f_hospital_pincode" type="text" maxlength="6" /></label>
+            <label class="span-2"><span class="bi" data-en="Hospital Address *" data-hi="अस्पताल का पूरा पता *"></span><input id="f_hospital_address" type="text" /></label>
+            <label class="span-2"><span class="bi" data-en="Disease Name(s) on Portal *" data-hi="बीमारी की श्रेणी *"></span>
+              <input id="f_diseases" type="text" list="diseaseCatalogList" placeholder="e.g., Thyroid Disorders, Gastritis, Other" />
+              <datalist id="diseaseCatalogList"></datalist>
+            </label>
+            <label class="span-2"><span class="bi" data-en="Treatment Summary (max 250 chars) *" data-hi="इलाज का संक्षिप्त विवरण (अधिकतम 250 अक्षर) *"></span>
+              <textarea id="f_treatment_description" rows="2" maxlength="250"></textarea>
+            </label>
+            <label><span class="bi" data-en="Doctor Name *" data-hi="डॉक्टर का नाम *"></span><input id="f_doctor_name" type="text" /></label>
+            <label><span class="bi" data-en="OPD or Admitted (IPD)? *" data-hi="ओपीडी या भर्ती (IPD)? *"></span>
+              <select id="f_treatment_type">
+                <option value="For OPD Treatment">OPD (Outpatient / बिना भर्ती)</option>
+                <option value="For IPD Treatment">IPD (Hospital Admission / भर्ती)</option>
+                <option value="For Both IPD & OPD Treatment">Both IPD &amp; OPD / दोनों</option>
+              </select>
+            </label>
+            <label><span class="bi" data-en="Treatment From Date *" data-hi="इलाज शुरू होने की तारीख *"></span><input id="f_treatment_from_date" type="text" placeholder="dd/mm/yyyy" /></label>
+            <label><span class="bi" data-en="Treatment To Date *" data-hi="इलाज खत्म होने की तारीख *"></span><input id="f_treatment_to_date" type="text" placeholder="dd/mm/yyyy" /></label>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: PAGE 2 BILLS -->
+      <div id="tab-bills" class="tab-panel">
+        <div class="card">
+          <h3 class="bi" data-en="Advance, Insurance & Approval Rules" data-hi="अग्रिम, बीमा और अनुमोदन विवरण"></h3>
+          <div class="form-grid">
+            <label><span class="bi" data-en="Any Advance Taken?" data-hi="क्या कोई अग्रिम राशि ली?"></span>
+              <select id="f_advance_taken"><option value="No">No / नहीं</option><option value="Yes">Yes / हाँ</option></select>
+            </label>
+            <label><span class="bi" data-en="Advance Amount (₹)" data-hi="अग्रिम राशि (₹)"></span><input id="f_advance_amount" type="number" value="0" /></label>
+            <label><span class="bi" data-en="Sanction Order No." data-hi="स्वीकृति आदेश संख्या"></span><input id="f_advance_sanction_no" type="text" /></label>
+            <label><span class="bi" data-en="Sanction Date" data-hi="स्वीकृति तिथि"></span><input id="f_advance_sanction_date" type="text" placeholder="dd/mm/yyyy" /></label>
+            <label><span class="bi" data-en="Insurance Claimed?" data-hi="क्या बीमा से पैसा मिला?"></span>
+              <select id="f_insurance_claimed"><option value="No">No / नहीं</option><option value="Yes">Yes / हाँ</option></select>
+            </label>
+            <label><span class="bi" data-en="Insurer Company Name" data-hi="बीमा कंपनी का नाम"></span><input id="f_insurance_company_name" type="text" /></label>
+            <label><span class="bi" data-en="Insurance Amount (₹)" data-hi="बीमा राशि (₹)"></span><input id="f_insurance_claimed_amount" type="number" value="0" /></label>
+            <label><span class="bi" data-en="Send for Approval To" data-hi="स्वीकृति हेतु किसे भेजें"></span>
+              <select id="f_nodal_forwarded_to"><option value="CMO">CMO (Chief Medical Officer)</option><option value="CMS">CMS (Chief Medical Superintendent)</option></select>
+            </label>
+            <label><span class="bi" data-en="Informed Office Within 30 Days?" data-hi="क्या 30 दिन में कार्यालय को सूचना दी?"></span>
+              <select id="f_intimated_within_30_days"><option value="Yes">Yes / हाँ</option><option value="No">No / नहीं</option></select>
+            </label>
+            <label><span class="bi" data-en="Submitted Within 90 Days?" data-hi="क्या 90 दिन में दावा जमा किया?"></span>
+              <select id="f_submitted_within_90_days"><option value="Yes">Yes / हाँ</option><option value="No">No / नहीं</option></select>
+            </label>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header-row">
+            <h3><span class="bi" data-en="Medical Bills" data-hi="दवा और जांच के बिल"></span> (<span id="billTotalBadge">₹0.00</span>)</h3>
+            <button id="btnAddBillRow" type="button" class="btn btn-secondary">+ <span class="bi" data-en="Add Another Bill" data-hi="नया बिल जोड़ें"></span></button>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th class="bi" data-en="Category" data-hi="मद"></th>
+                  <th class="bi" data-en="Sub-Type" data-hi="उप-प्रकार"></th>
+                  <th class="bi" data-en="Items" data-hi="संख्या"></th>
+                  <th class="bi" data-en="Amount (₹)" data-hi="राशि (₹)"></th>
+                  <th class="bi" data-en="Bill No." data-hi="बिल नं."></th>
+                  <th class="bi" data-en="Date" data-hi="तारीख"></th>
+                  <th class="bi" data-en="Bill PDF" data-hi="बिल फाइल"></th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="billsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 4: DOC SLOTS -->
+      <div id="tab-docs" class="tab-panel">
+        <div class="card">
+          <h3 class="bi" data-en="Prepared Portal PDFs (All under 5 MB)" data-hi="तैयार सरकारी PDF कागज़ (सभी 5 MB से कम)"></h3>
+          <p class="muted small bi" data-en="You can attach or replace any missing PDF or photo here:" data-hi="अगर कोई कागज़ छूटा है तो आप उसे सीधे यहीं से जोड़ या बदल सकते हैं:"></p>
+          <div id="docSlotsGrid" class="doc-slots-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 3 -->
+    <section id="stepPanel3" class="step-panel">
+      <div class="card">
+        <div class="card-header-row">
+          <h2 class="bi" data-en="How Final Submission Works" data-hi="वेबसाइट पर फॉर्म कैसे भरा जाएगा"></h2>
+          <button id="btnListenStep3" type="button" class="btn btn-secondary">🔊 <span class="bi" data-en="Listen Instructions" data-hi="निर्देश सुनें"></span></button>
+        </div>
+        <div class="step-guide-cards">
+          <div class="step-guide-box">
+            <div class="step-num">1</div>
+            <div class="bi" data-en="Click the green button below. A Chrome browser window will open to the UP Govt website." data-hi="नीचे हरा बटन दबाएं। यूपी सरकार की वेबसाइट वाला Chrome ब्राउज़र खुलेगा।"></div>
+          </div>
+          <div class="step-guide-box">
+            <div class="step-num">2</div>
+            <div class="bi" data-en="Type the verification letters (CAPTCHA) shown in the image and press Login." data-hi="स्क्रीन पर दिखने वाला CAPTCHA कोड भरकर Login बटन दबाएं।"></div>
+          </div>
+          <div class="step-guide-box">
+            <div class="step-num">3</div>
+            <div class="bi" data-en="The computer fills Page 1, Page 2, and Page 3 automatically, then pauses so YOU can review and press Submit." data-hi="कंप्यूटर अपने-आप पेज 1, 2 और 3 भर देगा और रुक जाएगा ताकि आप सब जांचकर खुद Submit कर सकें।"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-two">
+        <div class="card">
+          <h2 class="bi" data-en="Portal Login & Start" data-hi="पोर्टल लॉगिन और शुरुआत"></h2>
+          <div class="form-grid">
+            <label><span class="bi" data-en="Janhit Mobile No." data-hi="जनहित मोबाइल नंबर"></span><input id="f_portal_mobile" type="text" maxlength="10" /></label>
+            <label><span class="bi" data-en="Janhit Password" data-hi="जनहित पासवर्ड"></span><input id="f_portal_password" type="password" /></label>
+          </div>
+
+          <div class="action-bar">
+            <button id="btnStartAutofill" class="btn btn-success btn-lg">▶ <span class="bi" data-en="Open Govt Website & Auto-Fill" data-hi="सरकारी वेबसाइट खोलें और फॉर्म भरें"></span></button>
+            <button id="btnStopAutofill" class="btn btn-danger" disabled><span class="bi" data-en="Stop" data-hi="रोकें"></span></button>
+          </div>
+
+          <div id="autofillBanner" class="alert alert-info hidden"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header-row">
+            <h3 class="bi" data-en="Live Progress" data-hi="चल रही प्रक्रिया"></h3>
+            <span id="sessionBadge" class="badge">idle</span>
+          </div>
+          <pre id="autofillLogs" class="log-box">Ready / तैयार है।</pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- CAMERA CAPTURE & CLARITY CHECK MODAL -->
+  <div id="cameraModal" class="modal hidden">
+    <div class="modal-card">
+      <div class="card-header-row">
+        <h3 class="bi" data-en="Take Photo & Check Clarity" data-hi="फोटो खींचें और सफ़ाई जांचें"></h3>
+        <button id="btnCloseCameraModal" type="button" class="btn btn-ghost">✕</button>
+      </div>
+
+      <div id="camStageCapture">
+        <label style="display:block;font-weight:700;margin-bottom:6px;">
+          <span class="bi" data-en="Which document are you capturing?" data-hi="आप किस कागज़ की फोटो ले रहे हैं?"></span>
+          <select id="camDocSlot" style="margin-top:6px;">
+            <option value="prescription">Doctor Prescription / डॉक्टर का पर्चा</option>
+            <option value="bill_attachment">Medical or Lab Bill / दवा या जांच का बिल</option>
+            <option value="forwarding_letter">Forwarding Letter / अग्रसारण पत्र</option>
+            <option value="identity_or_ppo_doc">PPO or ID Card / पीपीओ या पहचान पत्र</option>
+            <option value="appendix_a">Appendix-A / परिशिष्ट-क</option>
+            <option value="appendix_c">Appendix-C / परिशिष्ट-ग</option>
+            <option value="certificate_a">Certificate-A / प्रमाण पत्र-क (OPD)</option>
+            <option value="certificate_b">Certificate-B / प्रमाण पत्र-ख (IPD)</option>
+            <option value="discharge_or_death">Discharge Summary / Death Certificate / अस्पताल डिस्चार्ज स्लिप</option>
+            <option value="format_4">Format-4 / प्रारूप-4</option>
+            <option value="format_1">Format-1 (Within UP) / प्रारूप-1 (प्रदेश के भीतर)</option>
+            <option value="format_2">Format-2 (Outside UP) / प्रारूप-2 (प्रदेश के बाहर)</option>
+            <option value="declaration_letter">Declaration / घोषणा पत्र</option>
+            <option value="intimation_30_days">30-Day Intimation Copy / 30 दिन की सूचना प्रति</option>
+            <option value="other_document">Other Document / अन्य कागज़</option>
+          </select>
+        </label>
+
+        <div id="webcamBox" style="margin-top:10px;">
+          <video id="camVideo" class="cam-video" autoplay playsinline></video>
+          <p id="camFallbackMsg" class="small muted hidden"></p>
+        </div>
+
+        <div class="action-bar">
+          <button id="btnSnapWebcam" type="button" class="btn btn-primary btn-lg">📸 <span class="bi" data-en="Click Photo Now" data-hi="अभी फोटो खींचें"></span></button>
+          <button id="btnUseNativeCamera" type="button" class="btn btn-secondary">📱 <span class="bi" data-en="Use Device Camera App" data-hi="डिवाइस कैमरा खोलें"></span></button>
+        </div>
+      </div>
+
+      <div id="camStageReview" class="hidden">
+        <div id="camClarityBanner" class="alert"></div>
+        <img id="camPreviewImg" class="cam-preview" alt="Captured document preview" />
+
+        <div style="margin-top:10px;">
+          <strong class="bi" data-en="Choose Format Style:" data-hi="PDF का रूप चुनें:"></strong>
+          <div class="mode-row">
+            <button type="button" class="mode-btn active" data-mode="color_scan"><span class="bi" data-en="Color Clean Scan" data-hi="रंगीन साफ़ कॉपी"></span></button>
+            <button type="button" class="mode-btn" data-mode="bw_scan"><span class="bi" data-en="B&W Crisp Text" data-hi="काला-सफ़ेद साफ़"></span></button>
+            <button type="button" class="mode-btn" data-mode="original"><span class="bi" data-en="Original Photo" data-hi="असली फोटो"></span></button>
+          </div>
+        </div>
+
+        <label style="display:block;font-weight:700;margin-top:10px;">
+          <span class="bi" data-en="Document Name (for PDF file)" data-hi="कागज़ का नाम (PDF के लिए)"></span>
+          <input id="camDocName" type="text" placeholder="e.g., Prescription Page 1" />
+        </label>
+
+        <div class="action-bar">
+          <button id="btnAcceptCamPdf" type="button" class="btn btn-success btn-lg">✅ <span class="bi" data-en="Looks Clear — Save as PDF" data-hi="साफ़ है — PDF बनाएं"></span></button>
+          <button id="btnRetakeCam" type="button" class="btn btn-danger">🔄 <span class="bi" data-en="Retake Photo" data-hi="दोबारा फोटो लें"></span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTINGS MODAL -->
+  <div id="settingsModal" class="modal hidden">
+    <div class="modal-card">
+      <div class="card-header-row">
+        <h3 class="bi" data-en="Settings & How to Get Gemini Key" data-hi="सेटिंग्स और Gemini Key पाने का तरीका"></h3>
+        <button id="btnCloseSettings" class="btn btn-ghost">✕</button>
+      </div>
+
+      <div class="alert alert-info">
+        <strong class="bi" data-en="How to get a free Gemini API Key (1 minute):" data-hi="मुफ्त Gemini API Key कैसे पाएं (1 मिनट):"></strong>
+        <ol class="guide-steps small">
+          <li class="bi" data-en="Open https://aistudio.google.com/apikey and sign in with Gmail." data-hi="https://aistudio.google.com/apikey खोलें और Gmail से लॉगिन करें।"></li>
+          <li class="bi" data-en="Click 'Create API key' and copy the key starting with AIza..." data-hi="'Create API key' पर क्लिक करें और AIza... वाली Key कॉपी करें।"></li>
+          <li class="bi" data-en="Paste it below and press Save." data-hi="नीचे पेस्ट करके 'सहेजें' दबाएं।"></li>
+        </ol>
+      </div>
+
+      <div class="form-grid single">
+        <label><span class="bi" data-en="Gemini API Key" data-hi="Gemini API Key"></span> <span id="apiKeyStatusBadge" class="muted small"></span>
+          <input id="s_gemini_api_key" type="password" placeholder="AIza... (leave blank to keep existing)" />
+        </label>
+        <label><span class="bi" data-en="Gemini Model" data-hi="Gemini मॉडल"></span>
+          <select id="s_gemini_model">
+            <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Fast &amp; Recommended)</option>
+          </select>
+        </label>
+        <label><span class="bi" data-en="Default Janhit Mobile No." data-hi="जनहित पोर्टल मोबाइल नंबर"></span><input id="s_janhit_mobile" type="text" maxlength="10" /></label>
+        <label><span class="bi" data-en="Default Janhit Password" data-hi="जनहित पोर्टल पासवर्ड"></span><input id="s_janhit_password" type="password" placeholder="Leave blank to keep existing" /></label>
+      </div>
+
+      <div class="action-bar">
+        <button id="btnSaveSettings" class="btn btn-primary btn-lg"><span class="bi" data-en="Save Settings" data-hi="सेटिंग्स सहेजें"></span></button>
+      </div>
+      <p id="settingsFeedback" class="status-text"></p>
+
+      <details class="advanced-box">
+        <summary class="bi" data-en="Advanced / Developer Tools" data-hi="तकनीकी विकल्प (Advanced)"></summary>
+        <div class="action-bar">
+          <button id="btnInspectPortal" type="button" class="btn btn-secondary">Inspect Live Portal Schema (Chrome)</button>
+        </div>
+      </details>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

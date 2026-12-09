@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5" />
+  <title>Phone Document Camera | फोन से कागज़ स्कैन करें</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      background: #f2f6fa;
+      color: #111827;
+      font-size: 18px;
+      line-height: 1.45;
+    }
+    .hdr {
+      background: #0d2538;
+      color: #fff;
+      padding: 16px;
+      text-align: center;
+    }
+    .hdr h1 { margin: 0; font-size: 1.25rem; }
+    .hdr p { margin: 4px 0 0; font-size: 0.92rem; color: #c7d7e6; }
+    .wrap { max-width: 560px; margin: 16px auto; padding: 0 14px 48px; }
+    .card {
+      background: #fff;
+      border: 2px solid #d5e0eb;
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    .big-btn {
+      display: block;
+      width: 100%;
+      min-height: 60px;
+      border: none;
+      border-radius: 12px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      padding: 14px 16px;
+      cursor: pointer;
+      text-align: center;
+      margin-top: 10px;
+    }
+    .btn-cam { background: #0b6e84; color: #fff; }
+    .btn-ok { background: #157f3c; color: #fff; }
+    .btn-retake { background: #c63636; color: #fff; }
+    .btn-sec { background: #e8eef4; color: #111827; min-height: 48px; font-size: 0.95rem; }
+    label { display: block; font-weight: 700; margin-bottom: 6px; }
+    input[type="text"], select {
+      width: 100%; padding: 12px; font-size: 1rem;
+      border: 2px solid #cbd5e1; border-radius: 10px; background: #fff;
+    }
+    .preview-img {
+      width: 100%; max-height: 420px; object-fit: contain;
+      border: 2px solid #cbd5e1; border-radius: 10px; background: #1e293b;
+      margin-top: 10px;
+    }
+    .verdict {
+      padding: 14px; border-radius: 10px; margin: 12px 0; font-weight: 700;
+    }
+    .verdict.clear { background: #e7f8ed; border: 2px solid #1e8e46; color: #0f5c2b; }
+    .verdict.bad { background: #fdecec; border: 2px solid #d93838; color: #8c1919; }
+    .verdict ul { margin: 8px 0 0; padding-left: 20px; font-weight: 500; }
+    .mode-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 10px; }
+    .mode-btn {
+      padding: 10px 6px; border: 2px solid #cbd5e1; border-radius: 10px;
+      background: #f8fafc; font-weight: 700; font-size: 0.85rem; cursor: pointer;
+    }
+    .mode-btn.active { background: #0d2538; color: #fff; border-color: #0d2538; }
+    .hidden { display: none !important; }
+    .sent-list { list-style: none; padding: 0; margin: 10px 0 0; }
+    .sent-list li {
+      padding: 10px; background: #f1f7fb; border-radius: 8px; margin-bottom: 6px; font-size: 0.92rem;
+    }
+  </style>
+</head>
+<body>
+  <header class="hdr">
+    <h1>Phone Document Camera / फोन से कागज़ की फोटो लें</h1>
+    <p id="batchBanner">Connected to Laptop / लैपटॉप से जुड़ा है</p>
+  </header>
+
+  <main class="wrap">
+    <div id="captureCard" class="card">
+      <label for="docType">1. What document is this? / यह कौन सा कागज़ है?</label>
+      <select id="docType">
+        <option value="prescription">Doctor Prescription / डॉक्टर का पर्चा</option>
+        <option value="bill_attachment">Medical or Lab Bill / दवा या जांच का बिल</option>
+        <option value="forwarding_letter">Forwarding Letter / अग्रसारण पत्र</option>
+        <option value="identity_or_ppo_doc">PPO or ID Card / पीपीओ या पहचान पत्र</option>
+        <option value="appendix_a">Appendix-A / परिशिष्ट-क</option>
+        <option value="appendix_c">Appendix-C / परिशिष्ट-ग</option>
+        <option value="certificate_a">Certificate-A / प्रमाण पत्र-क (OPD)</option>
+        <option value="certificate_b">Certificate-B / प्रमाण पत्र-ख (IPD)</option>
+        <option value="discharge_or_death">Discharge Summary / Death Certificate / अस्पताल डिस्चार्ज स्लिप</option>
+        <option value="format_4">Format-4 / प्रारूप-4</option>
+        <option value="format_1">Format-1 (Within UP) / प्रारूप-1 (प्रदेश के भीतर)</option>
+        <option value="format_2">Format-2 (Outside UP) / प्रारूप-2 (प्रदेश के बाहर)</option>
+        <option value="declaration_letter">Declaration / घोषणा पत्र</option>
+        <option value="intimation_30_days">30-Day Intimation Copy / 30 दिन की सूचना प्रति</option>
+        <option value="other_document">Other Document / अन्य कागज़</option>
+      </select>
+
+      <input id="camInput" type="file" accept="image/*" capture="environment" hidden />
+      <input id="galleryInput" type="file" accept="image/*" hidden />
+
+      <button id="btnTakePhoto" class="big-btn btn-cam">📷 Take Photo Now / कैमरे से फोटो लें</button>
+      <button id="btnPickPhoto" class="big-btn btn-sec">🖼️ Choose Saved Photo / गैलरी से चुनें</button>
+      <p id="busyText" style="margin:10px 0 0; font-weight:600; color:#0b6e84;"></p>
+    </div>
+
+    <div id="reviewCard" class="card hidden">
+      <strong>2. Check Photo Clarity / फोटो की साफ़-सफ़ाई जांचें</strong>
+      <div id="verdictBox" class="verdict"></div>
+
+      <img id="previewImg" class="preview-img" alt="Document preview" />
+
+      <div style="margin-top:12px;">
+        <strong>Scan Style / स्कैन का रूप:</strong>
+        <div class="mode-row">
+          <button type="button" class="mode-btn active" data-mode="color_scan">Color Clean<br>रंगीन साफ़</button>
+          <button type="button" class="mode-btn" data-mode="bw_scan">B&amp;W Text<br>काला-सफ़ेद</button>
+          <button type="button" class="mode-btn" data-mode="original">Original<br>असली</button>
+        </div>
+      </div>
+
+      <div style="margin-top:12px;">
+        <label for="docNameInput">Document Name (optional) / कागज़ का नाम:</label>
+        <input id="docNameInput" type="text" placeholder="e.g., Apollo Pharmacy Bill" />
+      </div>
+
+      <button id="btnAcceptSend" class="big-btn btn-ok">✅ Clear! Save PDF &amp; Send to Laptop<br><span style="font-size:0.9rem;font-weight:500;">साफ़ है! PDF बनाकर लैपटॉप पर भेजें</span></button>
+      <button id="btnRetake" class="big-btn btn-retake">🔄 Retake Photo / दोबारा फोटो लें</button>
+    </div>
+
+    <div class="card">
+      <strong>Sent Documents / भेजे गए कागज़ (<span id="sentCount">0</span>)</strong>
+      <ul id="sentList" class="sent-list"></ul>
+    </div>
+  </main>
+
+  <script>
+    const params = new URLSearchParams(location.search);
+    let batchId = params.get("batch_id") || "phone_" + Math.random().toString(36).slice(2, 8);
+    let captureId = "";
+    let enhanceMode = "color_scan";
+
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    const initialSlot = params.get("slot");
+    if (initialSlot && Array.from($("docType").options).some(o => o.value === initialSlot)) {
+      $("docType").value = initialSlot;
+    }
+    $("batchBanner").textContent = `Batch: ${batchId} — Photos appear automatically on laptop`;
+
+    $("btnTakePhoto").onclick = () => $("camInput").click();
+    $("btnPickPhoto").onclick = () => $("galleryInput").click();
+
+    async function analyzeFile(file) {
+      if (!file) return;
+      $("busyText").textContent = "Checking photo clarity... / फोटो की जांच हो रही है...";
+      const fd = new FormData();
+      fd.append("file", file);
+      fd.append("batch_id", batchId);
+      fd.append("enhance_mode", enhanceMode);
+      fd.append("use_ai_check", "true");
+
+      try {
+        const res = await fetch("/api/camera/analyze", { method: "POST", body: fd });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Upload failed");
+        batchId = data.batch_id;
+        captureId = data.capture_id;
+        showReview(data);
+      } catch (err) {
+        $("busyText").textContent = "Error: " + err.message;
+      } finally {
+        $("busyText").textContent = "";
+      }
+    }
+
+    $("camInput").onchange = (e) => analyzeFile(e.target.files[0]);
+    $("galleryInput").onchange = (e) => analyzeFile(e.target.files[0]);
+
+    function showReview(data) {
+      $("reviewCard").classList.remove("hidden");
+      $("previewImg").src = data.preview_url + "&t=" + Date.now();
+      const c = data.clarity;
+      const box = $("verdictBox");
+      if (c.is_clear) {
+        box.className = "verdict clear";
+        box.innerHTML = "✅ Photo is Clear & Readable! / फोटो बिल्कुल साफ़ है!<br>" +
+          (c.ai_summary_en ? `<div style="font-weight:500;margin-top:6px;">${esc(c.ai_summary_en)}<br>${esc(c.ai_summary_hi)}</div>` : "");
+      } else {
+        box.className = "verdict bad";
+        const items = (c.issues || []).map(i => `<li>${esc(i.en)}<br>${esc(i.hi)}</li>`).join("");
+        const ai = c.ai_summary_en ? `<li>${esc(c.ai_summary_en)}<br>${esc(c.ai_summary_hi)}</li>` : "";
+        box.innerHTML = `⚠️ Retake Recommended / कृपया दोबारा फोटो लें<ul>${items}${ai}</ul>`;
+      }
+      const sel = $("docType");
+      $("docNameInput").value = sel.options[sel.selectedIndex].text.split("/")[0].trim();
+      $("reviewCard").scrollIntoView({ behavior: "smooth" });
+    }
+
+    document.querySelectorAll(".mode-btn").forEach((btn) => {
+      btn.onclick = async () => {
+        document.querySelectorAll(".mode-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        enhanceMode = btn.dataset.mode;
+        if (!captureId) return;
+        const res = await fetch("/api/camera/reprocess", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ batch_id: batchId, capture_id: captureId, enhance_mode: enhanceMode })
+        });
+        const data = await res.json();
+        if (res.ok) $("previewImg").src = data.preview_url + "&t=" + Date.now();
+      };
+    });
+
+    $("btnRetake").onclick = () => {
+      $("reviewCard").classList.add("hidden");
+      $("camInput").value = "";
+      $("camInput").click();
+    };
+
+    $("btnAcceptSend").onclick = async () => {
+      if (!captureId) return;
+      $("btnAcceptSend").disabled = true;
+      try {
+        const res = await fetch("/api/camera/accept", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            batch_id: batchId,
+            capture_id: captureId,
+            document_name: $("docNameInput").value.trim() || "Scanned Document",
+            enhance_mode: enhanceMode,
+            slot: $("docType").value,
+            slot_locked: $("docType").value !== "other_document",
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Save failed");
+        $("reviewCard").classList.add("hidden");
+        renderSent(data.files || []);
+      } catch (err) {
+        alert("Could not save PDF: " + err.message);
+      } finally {
+        $("btnAcceptSend").disabled = false;
+      }
+    };
+
+    function renderSent(files) {
+      $("sentCount").textContent = files.length;
+      $("sentList").innerHTML = files.map(f =>
+        `<li>✅ Completed: <strong>${esc(f.original_filename)}</strong> <span>(${esc(f.slot || "other_document")}, ${Math.round((f.file_size_bytes||0)/1024)} KB)</span></li>`
+      ).join("");
+    }
+
+    fetch(`/api/batch/${encodeURIComponent(batchId)}/files`)
+      .then(r => r.json())
+      .then(d => renderSent(d.files || []))
+      .catch(() => {});
+  </script>
+</body>
+</html>
